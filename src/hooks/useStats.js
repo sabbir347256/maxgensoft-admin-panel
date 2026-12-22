@@ -5,6 +5,6 @@ export default function useStats() {
   const api = useAxios();
   return useQuery({
     queryKey: ["stats"],
-    queryFn: async () => (await api.get("/stats")).data,
+    queryFn: async () => (await api.get("/stats")).data.data,
   });
 }

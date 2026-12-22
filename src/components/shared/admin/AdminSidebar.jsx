@@ -4,9 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { adminMenu } from "@/lib/adminMenu";
+import useCurrentUser from "@/hooks/useCurrentUser";
 
 export default function AdminSidebar({ open, onClose }) {
   const pathname = usePathname();
+  const user = useCurrentUser();
+  const items = adminMenu.filter((item) => !item.roles || item.roles.includes(user?.role));
 
   return (
     <>
@@ -29,7 +32,7 @@ export default function AdminSidebar({ open, onClose }) {
           </button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-          {adminMenu.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
             return (

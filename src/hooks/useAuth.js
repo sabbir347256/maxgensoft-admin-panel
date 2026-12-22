@@ -8,7 +8,7 @@ export default function useAuth() {
   const router = useRouter();
 
   const login = useMutation({
-    mutationFn: async (values) => (await api.post("/auth/login", values)).data,
+    mutationFn: async (values) => (await api.post("/auth/login", values)).data.data,
     onSuccess: (data) => {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));

@@ -21,6 +21,10 @@ const fields = [
   { name: "content", label: "Content", type: "textarea", rows: 8, required: true, full: true },
 ];
 
+const toForm = (row) => ({ ...row, date: row.date ? String(row.date).slice(0, 10) : "" });
+
 export default function AdminBlogsPage() {
-  return <ResourceManager title="Blogs" singular="Blog" resource="blogs" columns={columns} fields={fields} />;
+  return (
+    <ResourceManager title="Blogs" singular="Blog" resource="blogs" columns={columns} fields={fields} toForm={toForm} />
+  );
 }

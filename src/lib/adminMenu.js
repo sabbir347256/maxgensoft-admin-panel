@@ -1,14 +1,16 @@
 import {
   Briefcase,
   FolderKanban,
+  HelpCircle,
   Images,
   Inbox,
   LayoutDashboard,
   MessageSquareQuote,
   Newspaper,
   Package,
-  HelpCircle,
+  ShieldCheck,
   Tag,
+  UserCog,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -26,4 +28,6 @@ export const adminMenu = [
   { key: "gallery", label: "Gallery", href: "/admin/gallery", icon: Images },
   { key: "messages", label: "Messages", href: "/admin/messages", icon: Inbox },
   { key: "subscribers", label: "Subscribers", href: "/admin/subscribers", icon: UserPlus },
+  { key: "users", label: "Admin Users", href: "/admin/users", icon: ShieldCheck, roles: ["superadmin"] },
+  { key: "profile", label: "My Profile", href: "/admin/profile", icon: UserCog },
 ];

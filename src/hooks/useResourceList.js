@@ -5,7 +5,7 @@ export default function useResourceList(resource, options = {}) {
   const api = useAxios();
   return useQuery({
     queryKey: [resource],
-    queryFn: async () => (await api.get(`/${resource}`)).data,
+    queryFn: async () => (await api.get(`/${resource}`)).data.data,
     ...options,
   });
 }

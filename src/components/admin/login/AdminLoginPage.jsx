@@ -13,6 +13,8 @@ export default function AdminLoginPage() {
   } = useForm({ defaultValues: { email: "", password: "" } });
   const { login } = useAuth();
 
+
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-secondary via-primary-dark to-primary p-4">
       <form onSubmit={handleSubmit((values) => login.mutate(values))} noValidate className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">

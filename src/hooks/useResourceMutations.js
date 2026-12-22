@@ -18,17 +18,17 @@ export default function useResourceMutations(resource, messages = {}) {
   });
 
   const create = useMutation({
-    mutationFn: async (payload) => (await api.post(`/${resource}`, payload)).data,
+    mutationFn: async (payload) => (await api.post(`/${resource}`, payload)).data.data,
     ...options(messages.create || "Created successfully"),
   });
 
   const update = useMutation({
-    mutationFn: async ({ id, ...payload }) => (await api.put(`/${resource}/${id}`, payload)).data,
+    mutationFn: async ({ id, ...payload }) => (await api.put(`/${resource}/${id}`, payload)).data.data,
     ...options(messages.update || "Updated successfully"),
   });
 
   const remove = useMutation({
-    mutationFn: async (id) => (await api.delete(`/${resource}/${id}`)).data,
+    mutationFn: async (id) => (await api.delete(`/${resource}/${id}`)).data.data,
     ...options(messages.remove || "Deleted successfully"),
   });
 
