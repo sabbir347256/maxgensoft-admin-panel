@@ -9,15 +9,54 @@ import Modal from "./Modal";
 import ConfirmDialog from "./ConfirmDialog";
 import ResourceForm from "./ResourceForm";
 
-export default function ResourceManager({ title, singular, resource, columns, fields, toForm, fromForm, canCreate = true }) {
+const hasFileValue = (obj) =>
+  Object.values(obj || {}).some(
+    (value) => typeof File !== "undefined" && value instanceof File,
+  );
+
+const toFormData = (payload) => {
+  const formData = new FormData();
+  Object.entries(payload || {}).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    if (typeof File !== "undefined" && value instanceof File) {
+      formData.append(key, value);
+    } else if (Array.isArray(value)) {
+      formData.append(key, JSON.stringify(value));
+    } else {
+      formData.append(key, String(value));
+    }
+  });
+  return formData;
+};
+
+export default function ResourceManager({
+  title,
+  singular,
+  resource,
+  columns,
+  fields,
+  toForm,
+  fromForm,
+  canCreate = true,
+}) {
   const { data = [], isLoading } = useResourceList(resource);
   const { create, update, remove } = useResourceMutations(resource);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
-  const emptyValues = useMemo(() => Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? ""])), [fields]);
-  const defaultValues = editing ? (toForm ? toForm(editing) : editing) : emptyValues;
+  const emptyValues = useMemo(
+    () =>
+      Object.fromEntries(
+        fields.map((field) => [field.name, field.defaultValue ?? ""]),
+      ),
+    [fields],
+  );
+  const defaultValues = editing
+    ? toForm
+      ? toForm(editing)
+      : editing
+    : emptyValues;
 
   const closeForm = () => {
     setFormOpen(false);
@@ -36,15 +75,25 @@ export default function ResourceManager({ title, singular, resource, columns, fi
 
   const submit = (values) => {
     if (create.isPending || update.isPending) return;
-    const payload = fromForm ? fromForm(values) : values;
-    const id = editing?.id;
-    if (id) update.mutate({ id, ...payload }, { onSuccess: closeForm });
-    else create.mutate(payload, { onSuccess: closeForm });
+    const payload = fromForm ? fromForm(values, editing) : values;
+    const id = editing?.id || editing?._id;
+    const isMultipart = hasFileValue(payload);
+
+    if (id) {
+      const body = isMultipart ? toFormData(payload) : payload;
+      update.mutate(
+        { id, data: body, ...(isMultipart ? {} : payload) },
+        { onSuccess: closeForm },
+      );
+    } else {
+      const body = isMultipart ? toFormData(payload) : payload;
+      create.mutate(body, { onSuccess: closeForm });
+    }
   };
 
   const confirmDelete = () => {
     if (!deleting || remove.isPending) return;
-    const id = deleting.id;
+    const id = deleting.id || deleting?._id;
     remove.mutate(id, { onSuccess: () => setDeleting(null) });
   };
 
@@ -64,9 +113,13 @@ export default function ResourceManager({ title, singular, resource, columns, fi
         onDelete={setDeleting}
         searchPlaceholder={`Search ${title.toLowerCase()}...`}
       />
-      <Modal open={formOpen} title={editing ? `Edit ${singular}` : `Add ${singular}`} onClose={closeForm}>
+      <Modal
+        open={formOpen}
+        title={editing ? `Edit ${singular}` : `Add ${singular}`}
+        onClose={closeForm}
+      >
         <ResourceForm
-          key={editing?.id ?? "new"}
+          key={editing?.id || editing?._id || "new"}
           fields={fields}
           defaultValues={defaultValues}
           onSubmit={submit}
