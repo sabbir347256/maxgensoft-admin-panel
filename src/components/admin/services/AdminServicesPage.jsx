@@ -1,23 +1,85 @@
 "use client";
 
 import ResourceManager from "../../shared/admin/ResourceManager";
-import { serviceIconOptions } from "../../shared/ui/ServiceIcon";
+
+const subjectOptions = [
+  { label: "Web Development", value: "Web Development" },
+  { label: "Mobile App Development", value: "Mobile App Development" },
+  { label: "UI/UX Design", value: "UI/UX Design" },
+  { label: "Digital Marketing", value: "Digital Marketing" },
+  { label: "SEO & Analytics", value: "SEO & Analytics" },
+  { label: "Cloud & DevOps", value: "Cloud & DevOps" },
+  { label: "Cybersecurity", value: "Cybersecurity" },
+];
 
 const columns = [
   { key: "image", label: "Image", type: "image" },
-  { key: "title", label: "Title" },
-  { key: "icon", label: "Icon" },
-  { key: "description", label: "Description" },
+  { key: "subject", label: "Subject" },
+  { key: "details", label: "Details" },
 ];
 
 const fields = [
-  { name: "title", label: "Title", required: true },
-  { name: "icon", label: "Icon", type: "select", required: true, options: serviceIconOptions },
-  { name: "image", label: "Image URL", type: "url", required: true, full: true },
-  { name: "description", label: "Short Description", type: "textarea", rows: 3, required: true, full: true },
-  { name: "details", label: "Details", type: "textarea", rows: 6, full: true },
+  {
+    name: "subject",
+    label: "Subject",
+    type: "select",
+    required: true,
+    options: subjectOptions,
+    full: true,
+  },
+  {
+    name: "image",
+    label: "Service Image",
+    type: "file",
+    accept: "image/*",
+    required: true,
+    full: true,
+  },
+  {
+    name: "details",
+    label: "Details",
+    type: "textarea",
+    rows: 6,
+    required: true,
+    full: true,
+  },
 ];
 
+const toForm = (row) => ({
+  subject: row.subject || row.title || "Web Development",
+  image: row.image || "",
+  details: row.details || row.description || "",
+});
+
+const fromForm = (values, editing) => {
+  const subject = values.subject || "Web Development";
+  const details = values.details || "";
+  const payload = {
+    subject,
+    title: subject,
+    description: details.slice(0, 220),
+    details,
+  };
+
+  if (typeof File !== "undefined" && values.image instanceof File) {
+    payload.image = values.image;
+  } else if (!editing) {
+    payload.image = values.image;
+  }
+
+  return payload;
+};
+
 export default function AdminServicesPage() {
-  return <ResourceManager title="Services" singular="Service" resource="services" columns={columns} fields={fields} />;
+  return (
+    <ResourceManager
+      title="Services"
+      singular="Service"
+      resource="services"
+      columns={columns}
+      fields={fields}
+      toForm={toForm}
+      fromForm={fromForm}
+    />
+  );
 }
